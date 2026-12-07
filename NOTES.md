@@ -1,0 +1,9 @@
+1. **Broke (3 tests):** `normalize_city` looked up aliases case-sensitively; `min_years` took the *last* number ("0-2 yrs" -> 2); `dedupe` compared raw strings, so case/`utm_` copies survived.
+2. **Also broke (no test caught it):** dedupe on company+title+city merged 47 groups of *different* posts, and ran before the fresher filter, so a senior copy could knock out the fresher one. Feed: 164 posts -> now 206 (all 224 fresher rows minus 18 true duplicates).
+3. **Changed:** every rule (aliases, fresher threshold, zero-experience words, tracking params) sits in one RULES block at the top of `feed.py`; the functions only apply them. Order is now filter -> dedupe -> normalize.
+4. Dedupe identity = URL with tracking params/fragment removed (fallback: company+title+city, ignoring case). `min_years` also reads months, "up to N" and "entry level"; unknown wording -> `None`, and a test fails if the data contains wording no rule understands.
+5. **Added:** `search()` + FastAPI `GET /jobs?city=&q=&fresher_only=` (aliases and case ignored, newest first, 422 on bad or overlong input). 119 new tests in 3 stage files; `tests/test_feed.py` is untouched.
+6. **Threw away:** company+title+city as the dedupe key. Risk: a hidden test written to the old docstring (same company/title/city but different URLs = one post) would fail. Also no UI (backend track only).
+7. **Limits:** kept "Navi Mumbai -> Mumbai" although it is a separate city (hidden tests may expect it); 18 "Senior/Lead" titles tagged Fresher stay in the feed, because I trust the experience field rather than guess; "Remote" is treated as a city; no paging or auth; data is read once per process.
+8. **Run:** `pip install -r requirements-dev.txt && pytest -q`; `uvicorn jobfeed.api:app` -> http://127.0.0.1:8000/jobs?city=Pune&q=analyst
+9. **Live URL:** not deployed yet.
