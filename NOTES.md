@@ -6,4 +6,4 @@
 6. **Threw away:** company+title+city as the dedupe key. Risk: a hidden test written to the old docstring (same company/title/city but different URLs = one post) would fail. Also no UI (backend track only).
 7. **Limits:** kept "Navi Mumbai -> Mumbai" although it is a separate city (hidden tests may expect it); 18 "Senior/Lead" titles tagged Fresher stay in the feed, because I trust the experience field rather than guess; "Remote" is treated as a city; no paging or auth; data is read once per process.
 8. **Run:** `pip install -r requirements-dev.txt && pytest -q`; `uvicorn jobfeed.api:app` -> http://127.0.0.1:8000/jobs?city=Pune&q=analyst
-9. **Live URL:** not deployed yet.
+9. **Live URL:** https://beep-job-feed-o23a.onrender.com/jobs?city=Pune&q=analyst (Render free plan: the first request after it has been idle takes ~30-50 s)
